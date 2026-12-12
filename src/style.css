@@ -1,0 +1,288 @@
+:root {
+  --accent: #ffbe28;
+  --bg: #181821;
+  --panel: #282832;
+  --border: #434452;
+  --muted: #c0bfca;
+  --ink: #fff8e9;
+}
+header,
+footer,
+.drive {
+  padding: 14px 22px;
+}
+header i {
+  transform: skewX(-19deg);
+  background: repeating-linear-gradient(90deg, #ff6331 0 7px, transparent 7px 10px);
+  width: 28px;
+  height: 24px;
+}
+h1 {
+  font-size: clamp(18px, 2.4vw, 27px);
+  font-weight: 1000;
+  font-style: italic;
+  letter-spacing: -0.05em;
+}
+h1 b {
+  color: var(--accent);
+}
+button,
+select {
+  border-radius: 4px;
+  font-size: 15px;
+}
+.game {
+  position: relative;
+  overflow: hidden;
+  background: #323446;
+}
+#view {
+  width: 100%;
+  height: clamp(382px, 50vw, 690px);
+}
+.chrono,
+#signal,
+.dial,
+#event,
+#map,
+.progress {
+  position: absolute;
+  pointer-events: none;
+}
+.chrono,
+.dial,
+#signal,
+#event {
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  font-style: italic;
+  text-shadow: 1px 2px 3px #241c27ad;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.chrono {
+  top: 5%;
+  left: 3%;
+  background: linear-gradient(108deg, #17171fee 0 82%, transparent 82%);
+  padding: 11px 42px 10px 15px;
+  border-left: 4px solid var(--accent);
+}
+.chrono small,
+.dial small {
+  font-weight: 850;
+  font-size: clamp(10px, 1.3vw, 16px);
+  color: var(--accent);
+}
+.chrono strong {
+  font-size: clamp(21px, 3.3vw, 46px);
+  display: block;
+  letter-spacing: -0.035em;
+  margin-top: 3px;
+}
+#delta {
+  color: #fff;
+}
+#map {
+  right: 1%;
+  top: 1%;
+  width: 18%;
+  filter: drop-shadow(1px 2px 3px #1c1834aa);
+}
+.dial {
+  bottom: 6%;
+  right: 4%;
+}
+.dial em {
+  font-size: clamp(34px, 6.6vw, 89px);
+  letter-spacing: -0.06em;
+}
+.dial span {
+  display: block;
+  width: 100%;
+  height: 7px;
+  background: #120d1b75;
+  transform: skewX(-18deg);
+  margin: 7px 0;
+}
+#meter {
+  display: block;
+  background: linear-gradient(to right, #ffe534, #ff4921);
+  height: 100%;
+}
+#signal,
+#event {
+  top: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #121420dd;
+  padding: 10px 15px;
+  font-size: clamp(11px, 1.7vw, 21px);
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+}
+#event {
+  top: 29%;
+  color: #ffe136;
+}
+#signal:empty,
+#event:empty {
+  display: none;
+}
+.progress {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: #0b0d1e55;
+}
+.progress div {
+  height: 100%;
+  background: #ffbc00;
+}
+#finish {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 90%;
+  width: 390px;
+  padding: 20px;
+  text-align: center;
+  background: #17171ff7;
+  border-top: 5px solid var(--accent);
+}
+#finish small {
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+#time {
+  font-size: clamp(36px, 5vw, 58px);
+  font-weight: 900;
+  font-style: italic;
+}
+#splits {
+  justify-content: center;
+  gap: 6px;
+  margin: 12px auto;
+  font:
+    13px/1.5 Consolas,
+    monospace;
+}
+#splits span {
+  background: #2c2e3b;
+  padding: 4px 8px;
+}
+#finish p {
+  font-size: 0.92rem;
+  margin: 6px 0 12px;
+}
+.drive {
+  background: #20202b;
+}
+.drive button {
+  min-width: 132px;
+}
+#best {
+  font-style: italic;
+  font-weight: 750;
+  color: #ffe7ba;
+}
+footer {
+  font-size: 0.92rem;
+}
+.keys {
+  margin-left: 24px;
+}
+footer p {
+  margin: 4px 0 13px;
+}
+#personal {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.touch {
+  display: none;
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .touch {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding: 10px 14px;
+    background: #111119;
+  }
+  .touch button {
+    padding: 5px;
+    min-height: 56px;
+    font-size: 17px;
+  }
+  .touch button:last-child {
+    background: #ffbc2f;
+    color: #151523;
+  }
+  .keys {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  header,
+  footer,
+  .drive {
+    padding: 11px 14px;
+  }
+  header {
+    display: grid !important;
+    grid-template-columns: 1fr auto auto;
+  }
+  header i {
+    display: none;
+  }
+  h1 {
+    font-size: 16px;
+    max-width: 80px;
+    line-height: 1.04;
+  }
+  select,
+  button {
+    padding: 0.44rem 0.6rem;
+    font-size: 13px;
+  }
+  header select {
+    width: min(43vw, 175px);
+  }
+  .drive button {
+    min-width: 0;
+  }
+  .drive {
+    justify-content: space-between;
+  }
+  #view {
+    height: clamp(338px, 105vw, 412px);
+  }
+  #best {
+    width: 100%;
+    font-size: 12px;
+  }
+  .drive button {
+    flex: 1;
+  }
+  #map {
+    width: 29%;
+  }
+  #signal {
+    top: 31%;
+  }
+  #event {
+    top: 42%;
+  }
+  .chrono {
+    padding: 7px 28px 8px 10px;
+  }
+  footer {
+    font-size: 14px;
+  }
+  .dial {
+    bottom: 4%;
+  }
+}
