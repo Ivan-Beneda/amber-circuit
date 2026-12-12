@@ -3,7 +3,8 @@
   "version": "1.1.0",
   "private": true,
   "description": "A 3D time trial with rally handling, rivals and a replay ghost",
-  "author": "Ivan Beneda",
+  "homepage": "https://ivan-beneda.vezen.chatgpt.site/?p=amber-circuit",
+  "repository": "github:Ivan-Beneda/amber-circuit",
   "type": "module",
   "engines": {
     "node": ">=24"
