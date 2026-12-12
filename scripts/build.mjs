@@ -5,6 +5,7 @@ await mkdir('dist', { recursive: true });
 await build({
   entryPoints: ['src/main.js'],
   bundle: true,
+  loader: { '.woff2': 'dataurl' },
   format: 'esm',
   target: ['es2022'],
   outfile: 'dist/app.js',
@@ -14,5 +15,6 @@ await build({
 const page = await readFile('index.html', 'utf8');
 await writeFile('dist/index.html', page);
 await access('dist/app.css');
+await copyFile('assets/fonts/barlow-condensed-OFL.txt', 'dist/barlow-condensed-OFL.txt');
 if (pkg.dependencies?.three) await copyFile('node_modules/three/LICENSE', 'dist/three-license.txt');
 console.log('Built', pkg.name);

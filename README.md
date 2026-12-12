@@ -8,10 +8,12 @@ Try to beat a two-lap time in a compact rear-drive coupé. The valley, shipping 
 
 ## Try it
 
-- Pick a course and choose **Race**. Hold W or ↑ to accelerate, tap S or ↓ to slow down and use A/D or ←/→ to steer. Touch controls appear on smaller screens.
+- Pick a course and choose **Race**. The clock stays at zero until you press the throttle. Hold W or ↑ to accelerate, tap S or ↓ to slow down and use A/D or ←/→ to steer. Touch controls appear on smaller screens.
 - Take the gold arrows on the correct side to gain speed. The yellow and blue pace cars can be driven through. Stay off the gravel shoulders and take tighter bends at a lower entry speed.
-- P pauses and R restarts. A demo driver can complete every course. A demonstration never changes your personal record.
+- P or Escape pauses and R restarts. Open **Controls and settings** to remap the four driving keys. Enable the steady camera to remove shake, roll and speed zoom. A demo driver can complete every course. A demonstration never changes your personal record.
 - Finish a run to export its inputs as JSON. Load a friend's run to race a translucent ghost. Your own best is kept separately for each course in local storage.
+
+[Controls and playtest notes in Slovak and English](docs/controls.md) · [Night course](docs/night.webp) · [Touch layout](docs/phone.webp)
 
 ## How it works
 
@@ -31,7 +33,9 @@ npm test
 npm start
 ```
 
-Open [English](http://127.0.0.1:4173/) or [Slovak](http://127.0.0.1:4173/?lang=sk). Set `PORT` to choose another local port. Run `npm run build` for the static client in `dist/`. A browser with WebGL 2 support is required. The bundle includes the [Three.js](https://threejs.org/) license.
+Open [English](http://127.0.0.1:4173/) or [Slovak](http://127.0.0.1:4173/?lang=sk). Set `PORT` to choose another local port. Run `npm run build` for the static client in `dist/`. A browser with WebGL 2 support is required. The bundle includes the [Three.js](https://threejs.org/) license and [Barlow Condensed](assets/fonts/barlow-condensed-OFL.txt) by the Barlow Project Authors, bundled locally under SIL OFL 1.1.
+
+To run the four browser scenarios, install Chromium with `npx playwright install chromium` and run `npm run test:browser`. Set `CHANNEL=msedge` to use an installed Edge browser. The suite also accepts a `QA_BASE` portfolio origin for testing the hosted game.
 
 ## Verification service
 

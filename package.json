@@ -1,6 +1,6 @@
 {
   "name": "amber-circuit",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "A 3D time trial with rally handling, rivals and a replay ghost",
   "author": "Ivan Beneda",
@@ -9,6 +9,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "test:browser": "node --test tests/browser.mjs",
     "start": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
     "test": "node --test tests/*.test.mjs",
@@ -19,6 +20,7 @@
   },
   "devDependencies": {
     "esbuild": "0.28.2",
+    "playwright": "1.62.1",
     "typescript": "5.9.3"
   }
 }

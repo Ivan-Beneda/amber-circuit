@@ -374,7 +374,7 @@ export function circuit(canvas) {
     batch(glow, new T.BoxGeometry(), true);
     batch(haze, new T.IcosahedronGeometry(1), true);
   }
-  function render(racers) {
+  function render(racers, steady = false) {
     const player = racers[0];
     drivers.forEach(({ body, shade }, i) => {
       const p = racers[i];
@@ -394,11 +394,11 @@ export function circuit(canvas) {
       tight = Math.max(0, 1.28 - camera.aspect);
     const chase = sample(road, p.d - 7.9 - 2.8 * tight, p.offset * 0.95 - p.slip * 1.2);
     const aim = sample(road, p.d + 8.8, p.offset * 0.89 + p.slip * 1.7);
-    camera.fov = 52 + tight * 20 + p.speed * 0.075 + (p.boost ? 4 : 0);
+    camera.fov = 52 + tight * 20 + (steady ? 2 : p.speed * 0.075 + (p.boost ? 4 : 0));
     camera.updateProjectionMatrix();
     camera.position.set(chase.x, 3.28 + 1.6 * tight, chase.z);
     camera.lookAt(aim.x, 1.05 + tight * 0.26, aim.z);
-    camera.rotateZ(-0.025 * p.steer - 0.005 * p.impact * Math.sin(p.tick * 1.17));
+    if (!steady) camera.rotateZ(-0.025 * p.steer - 0.005 * p.impact * Math.sin(p.tick * 1.17));
     sky.position.copy(camera.position);
     renderer.render(scene, camera);
   }
