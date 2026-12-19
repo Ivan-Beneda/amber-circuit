@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { landmarks } from './landmarks.js';
 import { car, grandstand, arch } from './models.js';
 import { pads, sample, turboSide } from './race.ts';
 
@@ -46,7 +47,10 @@ const themes = [
   ],
 ];
 export function circuit(canvas) {
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false });
+  // Probe once so that an unavailable GPU is an expected route into the 2D view.
+  const context = canvas.getContext('webgl2', { antialias: true, alpha: false });
+  if (!context || context.isContextLost()) return null;
+  const renderer = new T.WebGLRenderer({ canvas, context, antialias: true, alpha: false });
   const camera = new T.PerspectiveCamera(54, 1, 0.08, 1500);
   const scene = new T.Scene();
   const sun = new T.DirectionalLight(0xffefd6, 2.1),
@@ -80,6 +84,74 @@ export function circuit(canvas) {
     scene.add(body, shade);
     return { body, shade };
   });
+  // Separate unlit lenses only light up under braking. Exhausts sit in the
+  // actual two tailpipes. Their silhouette stays still with a steady camera.
+  const brakeLights = new T.Group(),
+    jets = new T.Group();
+  const lampMaterial = new T.MeshBasicMaterial({ color: 0xff7849 });
+  for (const side of [-1, 1]) {
+    for (const x of [0.534, 0.75]) {
+      const light = new T.Mesh(new T.BoxGeometry(0.185, 0.146, 0.018), lampMaterial);
+      light.position.set(side * x, 0.561, 2.053);
+      brakeLights.add(light);
+    }
+    for (const core of [false, true]) {
+      const flame = new T.Mesh(
+        new T.ConeGeometry(core ? 0.052 : 0.09, core ? 0.56 : 1.04, 7),
+        new T.MeshBasicMaterial({
+          color: core ? 0xfffcdc : 0x48d6ff,
+          transparent: true,
+          opacity: core ? 1 : 0.68,
+          depthWrite: false,
+        })
+      );
+      flame.rotation.x = Math.PI / 2;
+      flame.position.set(side * 0.622, 0, core ? 0.28 : 0.52);
+      jets.add(flame);
+    }
+  }
+  jets.position.set(0, 0.212, 2.053);
+  const strip = new T.Mesh(new T.BoxGeometry(0.407, 0.056, 0.02), lampMaterial);
+  strip.position.set(0, 0.972, 1.935);
+  brakeLights.add(strip);
+  drivers[0].body.add(brakeLights, jets);
+
+  let ribbon = null;
+  function showLine(points = []) {
+    if (ribbon) {
+      scene.remove(ribbon);
+      ribbon.geometry.dispose();
+      ribbon.material.dispose();
+      ribbon = null;
+    }
+    if (!points.length) return;
+    const verts = [],
+      colors = [];
+    for (const { d, offset, cue } of points) {
+      const color = new T.Color(cue === 'brake' ? 0xff7048 : cue === 'gas' ? 0x3eefd6 : 0xffdf8c);
+      const quad = (a, b, c, e) => {
+        for (const [x, z] of [a, b, c, a, c, e]) {
+          const v = sample(road, d + z, offset + x);
+          verts.push(v.x, 0.067, v.z);
+          colors.push(color.r, color.g, color.b);
+        }
+      };
+      // Shapes also distinguish braking, coasting and throttle in greyscale.
+      if (cue === 'brake') {
+        for (const z of [-0.42, 0.27])
+          quad([-0.82, z], [0.82, z], [0.82, z + 0.32], [-0.82, z + 0.32]);
+      } else if (cue === 'lift') {
+        quad([-0.37, 0], [0, 0.54], [0.37, 0], [0, -0.54]);
+      } else {
+        for (const s of [-1, 1]) quad([s * 0.58, -0.65], [0, 0.31], [0, 0.83], [s * 0.58, -0.13]);
+      }
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(verts, 3));
+    g.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+    ribbon = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }));
+    scene.add(ribbon);
+  }
   function resize() {
     const w = Math.max(2, canvas.clientWidth),
       h = Math.max(2, canvas.clientHeight);
@@ -100,6 +172,7 @@ export function circuit(canvas) {
     land = new T.Group();
     scene.add(land);
     road = r;
+    land.add(landmarks(r.id));
     let seed = 42023 + r.id * 765;
     const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
     const [high, low, disc, fog, ground, back, front, ...autumn] = themes[r.id],
@@ -245,6 +318,18 @@ export function circuit(canvas) {
         }
       }
     }
+    // Timing gates follow distance crossings exactly on all three roads.
+    for (const index of [1, 2]) {
+      const cut = (index * r.length) / 3;
+      for (const side of [-1, 1]) {
+        box(cut, side * 9.22, 2.55, 0.29, 5.1, 0.38, 0x151f2c);
+        box(cut, side * 9.22, 4.0, 0.38, 1.88, 0.45, 0x8febdb, 0, glow);
+        box(cut, side * 8.15, 5.08, 2.45, 0.22, 0.35, 0x162137);
+        for (let i = 0; i <= index; i++)
+          box(cut, side * (7.3 + i * 0.42), 5.08, 0.22, 0.24, 0.39, 0x8febdb, 0, glow);
+        stripe(cut - 0.08, cut + 0.08, side * 1.6, side * 6.2, 0.029, 0.029, 0x86dccd);
+      }
+    }
     for (let i = 0; i < 20; i++)
       for (let j = 0; j < 3; j++)
         stripe(
@@ -275,7 +360,7 @@ export function circuit(canvas) {
     geo.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
     geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
     land.add(new T.Mesh(geo, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide })));
-    at(20, 0, arch('APEX'));
+    at(20, 0, arch(['AMBER', 'HARBOUR', 'NIGHT PASS'][r.id]));
     for (const s of [-1, 1]) {
       const stand = grandstand();
       for (let i = 0; i < 3; i++) {
@@ -374,8 +459,12 @@ export function circuit(canvas) {
     batch(glow, new T.BoxGeometry(), true);
     batch(haze, new T.IcosahedronGeometry(1), true);
   }
-  function render(racers, steady = false) {
+  function render(racers, steady = false, braking = false) {
     const player = racers[0];
+    brakeLights.visible = braking;
+    jets.visible = player.boost > 0;
+    jets.scale.z =
+      (steady ? 0.84 : 0.88 + 0.12 * Math.sin(player.tick * 0.38)) * Math.min(1, player.boost / 12);
     drivers.forEach(({ body, shade }, i) => {
       const p = racers[i];
       body.visible = !!p;
@@ -403,5 +492,16 @@ export function circuit(canvas) {
     renderer.render(scene, camera);
   }
   resize();
-  return { resize, build, render };
+  function dispose() {
+    const resources = new Set();
+    scene.traverse((object) => {
+      if (object.geometry) resources.add(object.geometry);
+      if (object.material) resources.add(object.material);
+      if (object.isInstancedMesh) resources.add(object);
+    });
+    for (const resource of resources) resource.dispose();
+    renderer.dispose();
+    if (!context.isContextLost()) renderer.forceContextLoss();
+  }
+  return { resize, build, render, showLine, dispose };
 }

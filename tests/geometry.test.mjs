@@ -1,4 +1,7 @@
 import { test } from 'node:test';
+import { Box3, Matrix4 } from 'three';
+import { landmarks } from '../src/landmarks.js';
+import { makeRoad } from '../src/race.ts';
 import { strict as assert } from 'node:assert';
 import { car, grandstand, arch } from '../src/models.js';
 
@@ -58,6 +61,39 @@ test('Gantry clearance and variable readable lettering', () => {
     assert.ok(p.count > 0);
     for (let i = 0; i < p.count; i++) {
       if (Math.abs(p.getX(i)) < 7.249) assert.ok(p.getY(i) > 5.56);
+    }
+  }
+});
+
+test('landmark batches stay clear of all three driving corridors', () => {
+  for (const id of [0, 1, 2]) {
+    const scene = landmarks(id),
+      road = makeRoad(id);
+    assert.ok(scene.children.length <= 3);
+    for (const mesh of scene.children) {
+      mesh.geometry.computeBoundingBox();
+      const bounds = mesh.geometry.boundingBox;
+      assert.ok(bounds && !bounds.isEmpty());
+      if (!mesh.isInstancedMesh) {
+        assert.ok(bounds.min.y > 8);
+        continue;
+      }
+      for (let i = 0; i < mesh.count; i++) {
+        const matrix = new Matrix4();
+        mesh.getMatrixAt(i, matrix);
+        const box = new Box3().copy(bounds).applyMatrix4(matrix);
+        assert.ok([...box.min.toArray(), ...box.max.toArray()].every(Number.isFinite));
+        if (box.min.y > 8) continue;
+        assert.ok(
+          !road.points.some(
+            (p) =>
+              p.x > box.min.x - 10 &&
+              p.x < box.max.x + 10 &&
+              p.z > box.min.z - 10 &&
+              p.z < box.max.z + 10
+          )
+        );
+      }
     }
   }
 });
